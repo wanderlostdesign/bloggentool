@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Parent Question SEO Engine</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #FAF7F2; color: #263238; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.55; }
+  a { color: #6C8AE4; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  input, select, textarea { font-family: inherit; font-size: 14px; color: #263238; }
+
+  .app { max-width: 1180px; margin: 0 auto; padding: 28px 22px 80px; }
+
+  /* Header */
+  .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #6C8AE4, #8DA9F0); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 20px; box-shadow: 0 4px 14px rgba(108,138,228,0.25); }
+  .header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .header p { color: #6B7280; font-size: 14px; margin-top: 2px; }
+  .header-badge { background: #E8EEFF; color: #4A66B8; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+  /* Cards */
+  .card { background: #FFFFFF; border-radius: 16px; padding: 22px; box-shadow: 0 1px 2px rgba(38,50,56,0.04), 0 6px 18px rgba(38,50,56,0.05); border: 1px solid rgba(38,50,56,0.04); margin-bottom: 20px; }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .card-subtitle { font-size: 13px; color: #6B7280; margin-bottom: 18px; }
+  .step-num { background: #E8EEFF; color: #4A66B8; width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .form-grid .field-full { grid-column: 1 / -1; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: #6B7280; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .field select, .field input, .field textarea {
+    width: 100%; padding: 11px 12px; background: #FAF7F2; border: 1px solid #ECE7DE;
+    border-radius: 10px; outline: none; transition: border-color 0.15s, background 0.15s;
+  }
+  .field select:focus, .field input:focus, .field textarea:focus { border-color: #6C8AE4; background: #FFFFFF; }
+  .field textarea { resize: vertical; min-height: 70px; }
+
+  .actions-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; transition: transform 0.05s, box-shadow 0.15s, background 0.15s; }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: #6C8AE4; color: #fff; box-shadow: 0 4px 12px rgba(108,138,228,0.3); }
+  .btn-primary:hover { background: #5A78D6; }
+  .btn-secondary { background: #E8EEFF; color: #4A66B8; }
+  .btn-secondary:hover { background: #DCE5FB; }
+  .btn-ghost { background: transparent; color: #263238; border: 1px solid #ECE7DE; }
+  .btn-ghost:hover { background: #FAF7F2; }
+  .btn-small { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Topic cards */
+  .topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .topic-card { background: #FFFFFF; border: 1px solid #ECE7DE; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; transition: border-color 0.15s, box-shadow 0.15s; }
+  .topic-card:hover { border-color: #6C8AE4; box-shadow: 0 4px 14px rgba(108,138,228,0.1); }
+  .topic-title { font-size: 15px; font-weight: 700; line-height: 1.35; }
+  .topic-question { font-size: 13px; color: #6B7280; font-style: italic; }
+  .topic-keyword { display: inline-block; background: #E8EEFF; color: #4A66B8; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+  .topic-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px 0; border-top: 1px solid #F2EEE5; border-bottom: 1px solid #F2EEE5; }
+  .metric { text-align: center; }
+  .metric-label { font-size: 10px; color: #6B7280; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+  .metric-value { font-size: 16px; font-weight: 700; margin-top: 3px; }
+  .metric-value.good { color: #22A06B; }
+  .metric-value.warn { color: #F59E0B; }
+  .metric-value.high { color: #6C8AE4; }
+  .topic-card .btn { align-self: stretch; justify-content: center; margin-top: auto; }
+
+  /* Empty / Loading */
+  .empty { text-align: center; padding: 40px 20px; color: #6B7280; font-size: 14px; }
+  .empty-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.6; }
+  .loader { display: inline-block; width: 14px; height: 14px; border: 2px solid #E8EEFF; border-top-color: #6C8AE4; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .skeleton-row { background: linear-gradient(90deg, #F2EEE5 0%, #FAF7F2 50%, #F2EEE5 100%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 8px; height: 14px; margin-bottom: 10px; }
+  .skeleton-row.short { width: 60%; } .skeleton-row.med { width: 80%; }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* Article */
+  .article-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  .article-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 20px; padding: 16px; background: #FAF7F2; border-radius: 12px; border: 1px solid #F2EEE5; }
+  .meta-field { font-size: 13px; }
+  .meta-field strong { display: block; font-size: 11px; color: #6B7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; font-weight: 600; }
+  .meta-field code { background: #fff; padding: 2px 6px; border-radius: 4px; font-size: 12px; border: 1px solid #ECE7DE; }
+  .kw-tag { display: inline-block; background: #E8EEFF; color: #4A66B8; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; margin: 2px 4px 2px 0; }
+
+  .article-body { background: #FFFFFF; border: 1px solid #F2EEE5; border-radius: 12px; padding: 26px; font-size: 15px; line-height: 1.7; }
+  .article-body h1 { font-size: 26px; line-height: 1.25; margin-bottom: 16px; letter-spacing: -0.01em; }
+  .article-body h2 { font-size: 19px; margin: 24px 0 10px; letter-spacing: -0.005em; }
+  .article-body h3 { font-size: 16px; margin: 18px 0 8px; }
+  .article-body p { margin-bottom: 14px; color: #37464E; }
+  .article-body ul, .article-body ol { margin: 0 0 14px 22px; }
+  .article-body li { margin-bottom: 6px; }
+  .article-body .keypoints { background: #E8EEFF; border-left: 4px solid #6C8AE4; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; }
+  .article-body .keypoints h3 { margin-top: 0; color: #4A66B8; }
+  .article-body .cta-box { background: linear-gradient(135deg, #6C8AE4, #8DA9F0); color: #fff; padding: 20px; border-radius: 12px; margin: 22px 0; }
+  .article-body .cta-box h3 { color: #fff; margin: 0 0 8px; }
+  .article-body .cta-box p { color: rgba(255,255,255,0.95); margin: 0; }
+
+  .article-section { margin-bottom: 22px; }
+  .article-section h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #263238; }
+  .link-list { background: #FAF7F2; border-radius: 10px; padding: 14px 18px; font-size: 14px; }
+  .link-list li { margin-bottom: 6px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid #ECE7DE; margin-bottom: 18px; }
+  .tab { padding: 10px 16px; font-size: 13px; font-weight: 600; color: #6B7280; border-bottom: 2px solid transparent; transition: all 0.15s; cursor: pointer; }
+  .tab.active { color: #6C8AE4; border-bottom-color: #6C8AE4; }
+  .tab:hover { color: #263238; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Image grid */
+  .image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .image-card { background: #FAF7F2; border: 1px solid #ECE7DE; border-radius: 12px; overflow: hidden; }
+  .image-preview { width: 100%; aspect-ratio: 4/3; background: #ECE7DE; object-fit: cover; display: block; }
+  .image-meta { padding: 12px; font-size: 12px; }
+  .image-meta strong { display: block; font-size: 11px; color: #6B7280; text-transform: uppercase; margin-bottom: 3px; font-weight: 600; }
+  .image-meta .alt { margin-bottom: 8px; color: #263238; }
+  .image-meta .src { color: #6B7280; margin-bottom: 8px; }
+
+  .ai-prompt-box { background: #FAF7F2; border: 1px solid #ECE7DE; border-radius: 12px; padding: 16px; font-size: 14px; line-height: 1.6; color: #263238; margin-bottom: 12px; }
+
+  .upload-zone { border: 2px dashed #ECE7DE; border-radius: 12px; padding: 30px; text-align: center; color: #6B7280; font-size: 13px; cursor: pointer; transition: border-color 0.15s; }
+  .upload-zone:hover { border-color: #6C8AE4; color: #4A66B8; }
+
+  /* Export */
+  .export-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .export-card { background: #FAF7F2; border: 1px solid #ECE7DE; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .export-card h4 { font-size: 13px; font-weight: 700; }
+  .export-card p { font-size: 12px; color: #6B7280; flex: 1; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #263238; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.18); opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 1000; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { background: #22A06B; }
+
+  /* Responsive */
+  @media (max-width: 820px) {
+    .form-grid { grid-template-columns: repeat(2, 1fr); }
+    .article-meta { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .app { padding: 18px 14px 60px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .card { padding: 18px; }
+    .header h1 { font-size: 19px; }
+    .article-body { padding: 18px; }
+    .article-body h1 { font-size: 22px; }
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">K</div>
+      <div>
+        <h1>Parent Question SEO Engine</h1>
+        <p>Turn real parenting questions into Kinedu-style SEO blog drafts.</p>
+      </div>
+    </div>
+    <div class="header-badge">Internal · Content Team</div>
+  </div>
+
+  <!-- Input Controls -->
+  <div class="card">
+    <div class="card-title"><span class="step-num">1</span> Discover topics</div>
+    <div class="card-subtitle">Filter by age, topic, and source. We surface high-intent parenting questions worth writing about.</div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Child age range</label>
+        <select id="ageRange">
+          <option value="Pregnancy">Pregnancy</option>
+          <option value="Newborn">Newborn</option>
+          <option value="0–3 months">0–3 months</option>
+          <option value="3–6 months">3–6 months</option>
+          <option value="6–12 months">6–12 months</option>
+          <option value="1 year">1 year</option>
+          <option value="2 years" selected>2 years</option>
+          <option value="3–6 years">3–6 years</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Topic category</label>
+        <select id="topicCategory">
+          <option value="Sleep" selected>Sleep</option>
+          <option value="Feeding">Feeding</option>
+          <option value="Tantrums">Tantrums</option>
+          <option value="Milestones">Milestones</option>
+          <option value="Language">Language</option>
+          <option value="Potty training">Potty training</option>
+          <option value="Play">Play</option>
+          <option value="Bonding">Bonding</option>
+          <option value="Behavior">Behavior</option>
+          <option value="Childcare">Childcare</option>
+          <option value="Parental stress">Parental stress</option>
+          <option value="Health & wellness">Health & wellness</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Source</label>
+        <select id="source">
+          <option value="Reddit parenting communities" selected>Reddit parenting communities</option>
+          <option value="Search trend APIs">Search trend APIs</option>
+          <option value="Manual question input">Manual question input</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Time range</label>
+        <select id="timeRange">
+          <option value="Past week">Past week</option>
+          <option value="Past month" selected>Past month</option>
+          <option value="Past 3 months">Past 3 months</option>
+          <option value="Past year">Past year</option>
+        </select>
+      </div>
+
+      <div class="field field-full">
+        <label>Manual question (optional)</label>
+        <textarea id="manualQuestion" placeholder="Paste a parent question or topic here…"></textarea>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn btn-primary" id="discoverBtn">
+        <span id="discoverBtnLabel">🔍 Find SEO Topics</span>
+      </button>
+      <button class="btn btn-ghost" id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <!-- Topic Results -->
+  <div class="card">
+    <div class="card-title"><span class="step-num">2</span> Topic results</div>
+    <div class="card-subtitle">Ranked by SEO opportunity, parent urgency, and search frequency.</div>
+    <div id="topicResults">
+      <div class="empty">
+        <div class="empty-icon">📋</div>
+        Run a discovery query to see ranked topic ideas.
+      </div>
+    </div>
+  </div>
+
+  <!-- Article Generator -->
+  <div class="card hidden" id="articleSection">
+    <div class="card-title"><span class="step-num">3</span> Article draft</div>
+    <div class="card-subtitle">Warm, science-backed Kinedu-style draft, ready to refine and publish.</div>
+    <div id="articleContent"></div>
+  </div>
+
+  <!-- Image Module -->
+  <div class="card hidden" id="imageSection">
+    <div class="card-title"><span class="step-num">4</span> Pair with an image</div>
+    <div class="card-subtitle">Royalty-free, AI-generated, or your own upload.</div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="royalty">Royalty-free</div>
+      <div class="tab" data-tab="ai">AI image prompt</div>
+      <div class="tab" data-tab="upload">Upload manually</div>
+    </div>
+
+    <div class="tab-panel active" id="tab-royalty">
+      <div id="imageResults">
+        <div class="empty">
+          <div class="empty-icon">🖼️</div>
+          Click "Find Image" inside the article above to load suggestions.
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-ai">
+      <div class="ai-prompt-box" id="aiPromptBox">
+        Generate an article first to get a tailored image prompt.
+      </div>
+      <button class="btn btn-secondary btn-small" id="copyAiPromptBtn">📋 Copy prompt</button>
+    </div>
+
+    <div class="tab-panel" id="tab-upload">
+      <div class="upload-zone" id="uploadZone">
+        <div style="font-size:24px;margin-bottom:6px;">⬆️</div>
+        Drop an image here or click to browse.<br />
+        <small>Recommended: 1200×630px, .jpg or .png</small>
+      </div>
+      <input type="file" id="uploadInput" accept="image/*" style="display:none;" />
+    </div>
+  </div>
+
+  <!-- Export -->
+  <div class="card hidden" id="exportSection">
+    <div class="card-title"><span class="step-num">5</span> Export package</div>
+    <div class="card-subtitle">Copy the format you need for your CMS, SEO tools, or schema validator.</div>
+    <div class="export-grid">
+      <div class="export-card">
+        <h4>📝 Markdown</h4>
+        <p>Full article body in Markdown.</p>
+        <button class="btn btn-secondary btn-small" data-export="markdown">Copy Markdown</button>
+      </div>
+      <div class="export-card">
+        <h4>🌐 HTML</h4>
+        <p>Ready-to-paste HTML body.</p>
+        <button class="btn btn-secondary btn-small" data-export="html">Copy HTML</button>
+      </div>
+      <div class="export-card">
+        <h4>🔎 SEO metadata</h4>
+        <p>Title, description, slug, keywords.</p>
+        <button class="btn btn-secondary btn-small" data-export="seo">Copy SEO</button>
+      </div>
+      <div class="export-card">
+        <h4>🧩 Article JSON-LD</h4>
+        <p>schema.org Article structured data.</p>
+        <button class="btn btn-secondary btn-small" data-export="jsonld">Copy JSON-LD</button>
+      </div>
+      <div class="export-card">
+        <h4>❓ FAQ JSON-LD</h4>
+        <p>schema.org FAQ structured data.</p>
+        <button class="btn btn-secondary btn-small" data-export="faqld">Copy FAQ schema</button>
+      </div>
+      <div class="export-card">
+        <h4>📦 Full publishing package</h4>
+        <p>Everything bundled as JSON.</p>
+        <button class="btn btn-secondary btn-small" data-export="full">Copy package</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIG
+============================================================ */
+const API_BASE_URL = "https://your-api-url.com";
+const ENDPOINTS = {
+  discoverQuestions: "/api/discover-questions",
+  generateArticle: "/api/generate-article",
+  findImages: "/api/find-images",
+  generateImagePrompt: "/api/generate-image-prompt",
+  exportArticle: "/api/export-article"
+};
+const USE_MOCK_FALLBACK = true; // mock data if API not reachable
+
+/* ============================================================
+   STATE
+============================================================ */
+const state = {
+  topics: [],
+  currentTopic: null,
+  currentArticle: null,
+  currentImages: []
+};
+
+/* ============================================================
+   UTIL
+============================================================ */
+function $(sel) { return document.querySelector(sel); }
+function $$(sel) { return [...document.querySelectorAll(sel)]; }
+function el(tag, attrs = {}, ...children) {
+  const e = document.createElement(tag);
+  for (const k in attrs) {
+    if (k === "class") e.className = attrs[k];
+    else if (k === "html") e.innerHTML = attrs[k];
+    else if (k.startsWith("on") && typeof attrs[k] === "function") e.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  children.flat().forEach(c => e.appendChild(typeof c === "string" ? document.createTextNode(c) : c));
+  return e;
+}
+function showToast(msg, kind = "") {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "toast show " + kind;
+  setTimeout(() => { t.className = "toast " + kind; }, 1800);
+}
+async function copyToClipboard(content, label = "Copied!") {
+  try {
+    await navigator.clipboard.writeText(content);
+    showToast(label, "success");
+  } catch (e) {
+    // fallback
+    const ta = document.createElement("textarea");
+    ta.value = content; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); showToast(label, "success"); }
+    catch { showToast("Copy failed"); }
+    document.body.removeChild(ta);
+  }
+}
+function slugify(s) {
+  return s.toLowerCase()
+    .replace(/[^\w\s-]/g, "")
+    .trim().replace(/\s+/g, "-")
+    .slice(0, 80);
+}
+async function apiCall(endpoint, body) {
+  if (!API_BASE_URL || API_BASE_URL.includes("your-api-url.com")) {
+    throw new Error("API not configured");
+  }
+  const res = await fetch(API_BASE_URL + endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error("API error " + res.status);
+  return res.json();
+}
+
+/* ============================================================
+   MOCK DATA: Topics
+============================================================ */
+const MOCK_TOPICS_POOL = [
+  {
+    title: "Why does my toddler suddenly refuse naps?",
+    parentQuestion: "My 2-year-old used to nap fine and now fights it every day. Is this normal?",
+    primaryKeyword: "toddler refusing naps",
+    secondaryKeywords: ["toddler nap regression", "2 year old nap", "stop napping", "daytime sleep toddler"],
+    frequency: 1820, urgencyScore: 86, seoScore: 92,
+    sourceSummary: "Trending across r/toddlers and r/sleeptrain in the past month."
+  },
+  {
+    title: "When should my baby start crawling?",
+    parentQuestion: "When do babies usually start crawling and should I worry if mine isn't yet?",
+    primaryKeyword: "when do babies crawl",
+    secondaryKeywords: ["baby crawling milestone", "crawling age", "baby motor development", "9 month old not crawling"],
+    frequency: 2640, urgencyScore: 74, seoScore: 95,
+    sourceSummary: "Consistent high-volume search interest; common worry in 7–10 month parents."
+  },
+  {
+    title: "How can I help my toddler with big feelings?",
+    parentQuestion: "My toddler melts down over tiny things. How do I help him handle emotions?",
+    primaryKeyword: "toddler big feelings",
+    secondaryKeywords: ["toddler emotional regulation", "toddler tantrums", "help toddler with emotions", "gentle parenting tantrums"],
+    frequency: 1450, urgencyScore: 91, seoScore: 88,
+    sourceSummary: "High engagement in r/Parenting and r/toddlers; emotional intent."
+  },
+  {
+    title: "Why is my baby waking up every two hours?",
+    parentQuestion: "My 6 month old was sleeping longer stretches but now wakes every 2 hours. Why?",
+    primaryKeyword: "baby waking every 2 hours",
+    secondaryKeywords: ["6 month sleep regression", "baby night waking", "frequent night wakings", "sleep regression"],
+    frequency: 2180, urgencyScore: 95, seoScore: 90,
+    sourceSummary: "Peak intent: sleep-deprived parents searching at night."
+  },
+  {
+    title: "How do I know if my child's language development is on track?",
+    parentQuestion: "My 18 month old only says a few words. Should I be worried?",
+    primaryKeyword: "toddler language development",
+    secondaryKeywords: ["18 month language milestones", "late talker", "toddler not talking", "speech development"],
+    frequency: 1990, urgencyScore: 82, seoScore: 93,
+    sourceSummary: "Steady search demand year-round; commonly asked at 18–24 months."
+  }
+];
+
+/* ============================================================
+   DISCOVER QUESTIONS
+============================================================ */
+async function discoverQuestions() {
+  const btn = $("#discoverBtn");
+  const label = $("#discoverBtnLabel");
+  btn.disabled = true;
+  label.innerHTML = '<span class="loader"></span> Analyzing trends…';
+
+  const payload = {
+    ageRange: $("#ageRange").value,
+    topicCategory: $("#topicCategory").value,
+    source: $("#source").value,
+    timeRange: $("#timeRange").value,
+    manualQuestion: $("#manualQuestion").value.trim()
+  };
+
+  // skeleton
+  const container = $("#topicResults");
+  container.innerHTML = `
+    <div class="topics-grid">
+      ${[1,2,3].map(() => `
+        <div class="topic-card">
+          <div class="skeleton-row med"></div>
+          <div class="skeleton-row short"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row med"></div>
+        </div>`).join("")}
+    </div>`;
+
+  let data;
+  try {
+    data = await apiCall(ENDPOINTS.discoverQuestions, payload);
+  } catch (e) {
+    if (!USE_MOCK_FALLBACK) {
+      container.innerHTML = `<div class="empty">⚠️ Could not reach the API. Please configure API_BASE_URL.</div>`;
+      btn.disabled = false; label.textContent = "🔍 Find SEO Topics";
+      return;
+    }
+    // mock: shuffle + inject manual question if provided
+    await new Promise(r => setTimeout(r, 850));
+    let topics = [...MOCK_TOPICS_POOL].sort(() => Math.random() - 0.5);
+    if (payload.manualQuestion) {
+      topics.unshift({
+        title: payload.manualQuestion.length > 70 ? payload.manualQuestion.slice(0, 67) + "…" : payload.manualQuestion,
+        parentQuestion: payload.manualQuestion,
+        primaryKeyword: payload.manualQuestion.toLowerCase().split(" ").slice(0, 4).join(" "),
+        secondaryKeywords: ["parenting tips", payload.topicCategory.toLowerCase(), payload.ageRange.toLowerCase() + " " + payload.topicCategory.toLowerCase()],
+        frequency: 1200 + Math.floor(Math.random() * 1500),
+        urgencyScore: 80 + Math.floor(Math.random() * 18),
+        seoScore: 78 + Math.floor(Math.random() * 18),
+        sourceSummary: "Manual input — high relevance for " + payload.ageRange + " / " + payload.topicCategory + "."
+      });
+    }
+    data = { topics };
+  }
+
+  state.topics = data.topics || [];
+  renderTopicCards(state.topics);
+
+  btn.disabled = false;
+  label.textContent = "🔍 Find SEO Topics";
+}
+
+/* ============================================================
+   RENDER TOPIC CARDS
+============================================================ */
+function renderTopicCards(topics) {
+  const container = $("#topicResults");
+  if (!topics || topics.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">🤷</div>No topics returned. Try a different filter.</div>`;
+    return;
+  }
+  const grid = el("div", { class: "topics-grid" });
+  topics.forEach((t, i) => {
+    const card = el("div", { class: "topic-card" });
+    card.innerHTML = `
+      <div class="topic-title">${escapeHtml(t.title)}</div>
+      <div class="topic-question">“${escapeHtml(t.parentQuestion)}”</div>
+      <div><span class="topic-keyword">${escapeHtml(t.primaryKeyword)}</span></div>
+      <div class="topic-metrics">
+        <div class="metric"><div class="metric-label">SEO</div><div class="metric-value ${scoreClass(t.seoScore)}">${t.seoScore}</div></div>
+        <div class="metric"><div class="metric-label">Urgency</div><div class="metric-value ${scoreClass(t.urgencyScore)}">${t.urgencyScore}</div></div>
+        <div class="metric"><div class="metric-label">Freq</div><div class="metric-value high">${formatNum(t.frequency)}</div></div>
+      </div>
+      <div style="font-size:12px;color:#6B7280;">${escapeHtml(t.sourceSummary || "")}</div>
+    `;
+    const btn = el("button", { class: "btn btn-primary btn-small" });
+    btn.innerHTML = "✨ Generate Draft";
+    btn.addEventListener("click", () => generateArticle(t, btn));
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+  container.innerHTML = "";
+  container.appendChild(grid);
+}
+function scoreClass(n) { return n >= 85 ? "good" : n >= 70 ? "high" : "warn"; }
+function formatNum(n) { return n >= 1000 ? (n/1000).toFixed(1) + "k" : String(n); }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+
+/* ============================================================
+   GENERATE ARTICLE
+============================================================ */
+async function generateArticle(topic, triggerBtn) {
+  state.currentTopic = topic;
+  if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.innerHTML = '<span class="loader"></span> Generating…'; }
+
+  $("#articleSection").classList.remove("hidden");
+  $("#articleContent").innerHTML = `
+    <div style="padding: 20px;">
+      <div class="skeleton-row med"></div>
+      <div class="skeleton-row short"></div>
+      <div class="skeleton-row"></div>
+      <div class="skeleton-row"></div>
+      <div class="skeleton-row med"></div>
+    </div>`;
+  $("#articleSection").scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const payload = {
+    title: topic.title,
+    parentQuestion: topic.parentQuestion,
+    primaryKeyword: topic.primaryKeyword,
+    secondaryKeywords: topic.secondaryKeywords,
+    ageRange: $("#ageRange").value,
+    topicCategory: $("#topicCategory").value
+  };
+
+  let article;
+  try {
+    article = await apiCall(ENDPOINTS.generateArticle, payload);
+  } catch (e) {
+    if (!USE_MOCK_FALLBACK) {
+      $("#articleContent").innerHTML = `<div class="empty">⚠️ Could not generate article. Configure API_BASE_URL.</div>`;
+      if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.innerHTML = "✨ Generate Draft"; }
+      return;
+    }
+    await new Promise(r => setTimeout(r, 1100));
+    article = buildMockArticle(topic, payload);
+  }
+
+  state.currentArticle = article;
+  renderArticle(article);
+  $("#exportSection").classList.remove("hidden");
+
+  // prep AI prompt
+  $("#aiPromptBox").textContent = generateImagePrompt(article);
+
+  if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.innerHTML = "✨ Generate Draft"; }
+}
+
+/* ============================================================
+   MOCK ARTICLE BUILDER
+============================================================ */
+function buildMockArticle(topic, payload) {
+  const isNapTopic = /nap|sleep/i.test(topic.title + " " + topic.primaryKeyword);
+  const ageRange = payload.ageRange;
+  const topicCategory = payload.topicCategory;
+
+  // Use the specific example for the nap topic; otherwise generate a templated one.
+  if (/refuse naps/i.test(topic.title)) {
+    return napRefusalArticle(topic, ageRange);
+  }
+  return templatedArticle(topic, ageRange, topicCategory);
+}
+
+function napRefusalArticle(topic, ageRange) {
+  const title = topic.title;
+  const slug = slugify(title);
+  const keyPoints = [
+    "Nap refusal is common during toddler development and does not always mean your child is ready to drop naps.",
+    "Changes in independence, routine, sleep pressure, or stimulation can all affect daytime sleep.",
+    "Calm routines, realistic expectations, and flexible support can help your little one rest."
+  ];
+  const sections = [
+    {
+      h2: "What might be happening developmentally",
+      paragraphs: [
+        "Around the toddler years, a lot is shifting under the surface. Your little one is gaining new motor skills, expanding their vocabulary, and discovering that they have their own preferences. That growing sense of independence often shows up at nap time as a firm “no.”",
+        "Toddlers are also more sensitive to their environment than they used to be. A noisier morning, a new caregiver, an exciting outing, or even a developmental leap can change how much sleep pressure builds up before nap time. Every child develops at their own pace, and nap patterns can shift several times before they fully transition to one nap or drop them altogether."
+      ]
+    },
+    {
+      h2: "What parents can try",
+      paragraphs: [
+        "Start with the rhythm of the day. Toddlers do best with predictable routines that signal what comes next. A gentle wind-down — a quiet activity, a book, dimmer lights — can help your little one's body recognize that nap time is approaching.",
+        "Look at the timing. If naps are happening too early, there may not be enough sleep pressure; too late, and bedtime can become a struggle. Many toddlers between 18 months and 3 years do well with one midday nap of about 1 to 2 hours, but the exact window varies.",
+        "Offer connection before separation. A few minutes of focused play, snuggles, or a story can help your child feel secure before quiet time. If they truly cannot sleep, a calm “rest time” in their crib or bed — with soft music or a favorite stuffed animal — still gives their body and brain a chance to recharge."
+      ]
+    },
+    {
+      h2: "When to ask a pediatrician or specialist",
+      paragraphs: [
+        "Occasional nap refusals are part of typical toddler development. Reach out to your pediatrician if nap refusal happens alongside other concerns: persistent night waking, snoring or noisy breathing, very short night sleep, or changes in mood, eating, or behavior that worry you.",
+        "A clinician can help rule out medical factors, and a pediatric sleep specialist can offer personalized guidance. You know your child best — if something feels off, it's always okay to ask."
+      ]
+    },
+    {
+      h2: "How Kinedu can help",
+      paragraphs: [
+        "Kinedu offers age-based activities, milestone tracking, and expert-backed guidance to support your child's development across physical, cognitive, language, and socio-emotional domains. Calm, playful interactions throughout the day can support better rest at night and at nap time.",
+        "Inside the app, you'll find toddler-friendly activities that wind energy down, build connection, and make routines easier for the whole family."
+      ]
+    }
+  ];
+  const faq = [
+    { q: "Is it normal for a 2-year-old to refuse naps?", a: "Yes, occasional nap refusal is very common around this age as toddlers grow more independent and their sleep needs shift. A consistent, calm routine usually helps." },
+    { q: "Should I drop naps if my toddler keeps refusing?", a: "Most toddlers still benefit from a nap until age 3 or beyond. Try a quiet rest time even if they don't sleep, and re-evaluate over a few weeks rather than after a single hard day." },
+    { q: "How long should a toddler nap?", a: "Between roughly 18 months and 3 years, many toddlers nap 1 to 2 hours midday. Every child is different — some need a bit more, others a bit less." },
+    { q: "What if my toddler only naps in the car or stroller?", a: "Movement naps still count. Over time, gradually shift the routine toward a calm, familiar nap space at home for longer, more restorative sleep." },
+    { q: "Could a sleep regression cause nap refusal?", a: "Yes. Developmental leaps, teething, illness, or routine changes can temporarily disrupt naps. These phases usually pass with patience and consistency." }
+  ];
+  return assembleArticle({
+    title, slug, ageRange,
+    metaDescription: "Learn why toddlers may start refusing naps, what it can mean developmentally, and simple ways to support healthier rest routines.",
+    primaryKeyword: topic.primaryKeyword,
+    secondaryKeywords: topic.secondaryKeywords,
+    keyPoints, sections, faq
+  });
+}
+
+function templatedArticle(topic, ageRange, topicCategory) {
+  const title = topic.title;
+  const slug = slugify(title);
+  const lc = topicCategory.toLowerCase();
+  const keyPoints = [
+    `${capitalize(lc)} questions like this are common, and every child develops at their own pace.`,
+    "Small, consistent routines tend to make the biggest difference over time.",
+    `You can support your little one with calm, responsive caregiving and age-appropriate ${lc} activities.`
+  ];
+  const sections = [
+    {
+      h2: "What might be happening developmentally",
+      paragraphs: [
+        `Around the ${ageRange.toLowerCase()} stage, children are growing fast in physical, cognitive, linguistic, and socio-emotional ways. Questions about ${lc} often come up because something new is unfolding — a skill is emerging, a routine is shifting, or your child is testing what they're capable of.`,
+        "Milestones are helpful guides, not strict deadlines. Two children the same age can look very different and both be developing well."
+      ]
+    },
+    {
+      h2: "What parents can try",
+      paragraphs: [
+        `Start with what you already do well: warm, responsive caregiving and a predictable rhythm. Notice when your child is calm, curious, or struggling, and adjust the day around those cues.`,
+        `For ${lc}, simple, repeatable moments work better than big interventions. Try small play-based or routine-based steps each day. Celebrate effort, not just outcomes.`,
+        "Caregiver self-care matters too. A rested, regulated grown-up can offer steadier support — and it's okay to ask for help."
+      ]
+    },
+    {
+      h2: "When to ask a pediatrician or specialist",
+      paragraphs: [
+        "Most everyday questions can be supported at home with patience and consistency. Reach out to your pediatrician if you notice persistent concerns, sudden regressions, or anything that feels different from your child's baseline.",
+        "Trust your instincts. If something feels off, it's always okay to ask."
+      ]
+    },
+    {
+      h2: "How Kinedu can help",
+      paragraphs: [
+        `Kinedu offers age-based activities, milestone tracking, and expert-backed guidance across physical, cognitive, language, and socio-emotional development. You'll find ideas tailored to your child's stage that fit into real family routines.`,
+        `Inside the app, look for ${lc}-focused activities and gentle, science-backed tips for the ${ageRange.toLowerCase()} stage.`
+      ]
+    }
+  ];
+  const faq = [
+    { q: `Is this ${lc} question normal at this age?`, a: "Yes, it's very common. Every child develops at their own pace, and small shifts in routine usually help." },
+    { q: "How long should I wait before worrying?", a: "Give a new routine a couple of weeks before judging it. If concerns persist, talk to your pediatrician." },
+    { q: "Can play really help with this?", a: "Yes. Play-based learning is one of the most powerful supports for development at every age." },
+    { q: "What if my partner and I disagree on approach?", a: "Aim for the same broad approach — consistency matters more than perfection. Pick the most important elements together." }
+  ];
+  return assembleArticle({
+    title, slug, ageRange,
+    metaDescription: `Real, science-backed answers about ${lc} during the ${ageRange.toLowerCase()} stage, with simple steps you can try today.`,
+    primaryKeyword: topic.primaryKeyword,
+    secondaryKeywords: topic.secondaryKeywords,
+    keyPoints, sections, faq
+  });
+}
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function assembleArticle({ title, slug, ageRange, metaDescription, primaryKeyword, secondaryKeywords, keyPoints, sections, faq }) {
+  // Build intro
+  const intro = [
+    `If you've been wondering, "${title}", you're not alone. So many parents find themselves in this exact moment, looking for clear, gentle answers they can trust.`,
+    "The good news: questions like this are part of raising a growing child. Your little one is developing in their own way, and small, steady support from you makes a real difference."
+  ];
+
+  // HTML body
+  let bodyHtml = `<h1>${escapeHtml(title)}</h1>`;
+  bodyHtml += `<div class="keypoints"><h3>Key points</h3><ul>${keyPoints.map(p => `<li>${escapeHtml(p)}</li>`).join("")}</ul></div>`;
+  intro.forEach(p => bodyHtml += `<p>${escapeHtml(p)}</p>`);
+  sections.forEach(s => {
+    bodyHtml += `<h2>${escapeHtml(s.h2)}</h2>`;
+    s.paragraphs.forEach(p => bodyHtml += `<p>${escapeHtml(p)}</p>`);
+  });
+  bodyHtml += `<div class="cta-box"><h3>Try Kinedu</h3><p>Discover age-based activities and milestone tracking designed to support your little one's development — created by experts in early childhood, made for real family life.</p></div>`;
+  bodyHtml += `<h2>Frequently asked questions</h2>`;
+  faq.forEach(f => {
+    bodyHtml += `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`;
+  });
+
+  // Markdown body
+  let bodyMd = `# ${title}\n\n`;
+  bodyMd += `**Key points**\n` + keyPoints.map(p => `- ${p}`).join("\n") + "\n\n";
+  intro.forEach(p => bodyMd += `${p}\n\n`);
+  sections.forEach(s => {
+    bodyMd += `## ${s.h2}\n\n`;
+    s.paragraphs.forEach(p => bodyMd += `${p}\n\n`);
+  });
+  bodyMd += `## Try Kinedu\n\nDiscover age-based activities and milestone tracking designed to support your little one's development — created by experts in early childhood, made for real family life.\n\n`;
+  bodyMd += `## Frequently asked questions\n\n`;
+  faq.forEach(f => { bodyMd += `### ${f.q}\n\n${f.a}\n\n`; });
+
+  return {
+    title,
+    seoTitle: title.length > 60 ? title : `${title} | Kinedu`,
+    metaDescription,
+    slug,
+    primaryKeyword,
+    secondaryKeywords,
+    ageRange,
+    keyPoints,
+    bodyHtml,
+    bodyMarkdown: bodyMd,
+    faq,
+    internalLinks: [
+      { label: "Milestones overview", url: "https://blog.kinedu.com/milestones/" },
+      { label: "Age-based activities", url: "https://blog.kinedu.com/activities/" },
+      { label: "Sleep & routines", url: "https://blog.kinedu.com/sleep/" }
+    ],
+    externalReferences: [
+      { label: "American Academy of Pediatrics — Healthy Children", url: "https://www.healthychildren.org/" },
+      { label: "CDC — Developmental Milestones", url: "https://www.cdc.gov/ncbddd/actearly/milestones/" },
+      { label: "Zero to Three", url: "https://www.zerotothree.org/" }
+    ],
+    cta: "Discover age-based activities and milestone tracking inside Kinedu."
+  };
+}
+
+/* ============================================================
+   RENDER ARTICLE
+============================================================ */
+function renderArticle(article) {
+  const root = $("#articleContent");
+  root.innerHTML = "";
+
+  // Header + actions
+  const header = el("div", { class: "article-header" });
+  header.innerHTML = `<div><div style="font-size:11px;color:#6B7280;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;margin-bottom:6px;">Draft ready</div><h2 style="font-size:20px;line-height:1.3;">${escapeHtml(article.title)}</h2></div>`;
+  const actions = el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;" });
+  actions.appendChild(buttonEl("🖼️ Find Image", "btn-secondary btn-small", () => findImages(article)));
+  actions.appendChild(buttonEl("📋 Copy Article", "btn-secondary btn-small", () => copyToClipboard(buildPlainTextArticle(article), "Article copied!")));
+  actions.appendChild(buttonEl("🌐 Copy HTML", "btn-secondary btn-small", () => copyToClipboard(buildHTMLExport(article), "HTML copied!")));
+  actions.appendChild(buttonEl("📦 Export Package", "btn-primary btn-small", () => copyToClipboard(buildFullPackage(article), "Full package copied!")));
+  header.appendChild(actions);
+  root.appendChild(header);
+
+  // Meta
+  const meta = el("div", { class: "article-meta" });
+  meta.innerHTML = `
+    <div class="meta-field"><strong>SEO title</strong>${escapeHtml(article.seoTitle)}</div>
+    <div class="meta-field"><strong>URL slug</strong><code>/${escapeHtml(article.slug)}</code></div>
+    <div class="meta-field" style="grid-column:1/-1;"><strong>Meta description</strong>${escapeHtml(article.metaDescription)}</div>
+    <div class="meta-field"><strong>Primary keyword</strong><span class="kw-tag">${escapeHtml(article.primaryKeyword)}</span></div>
+    <div class="meta-field"><strong>Secondary keywords</strong>${article.secondaryKeywords.map(k => `<span class="kw-tag">${escapeHtml(k)}</span>`).join("")}</div>
+  `;
+  root.appendChild(meta);
+
+  // Body
+  const body = el("div", { class: "article-body" });
+  body.innerHTML = article.bodyHtml;
+  root.appendChild(body);
+
+  // Internal links
+  const il = el("div", { class: "article-section" });
+  il.innerHTML = `<h3>Suggested internal links</h3><ul class="link-list">${article.internalLinks.map(l => `<li><a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.label)}</a></li>`).join("")}</ul>`;
+  root.appendChild(il);
+
+  // External references
+  const er = el("div", { class: "article-section" });
+  er.innerHTML = `<h3>Suggested external research references</h3><ul class="link-list">${article.externalReferences.map(l => `<li><a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.label)}</a></li>`).join("")}</ul>`;
+  root.appendChild(er);
+}
+function buttonEl(label, classes, onClick) {
+  const b = el("button", { class: "btn " + classes });
+  b.innerHTML = label;
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function buildPlainTextArticle(a) {
+  let t = a.title + "\n\n";
+  t += "KEY POINTS\n" + a.keyPoints.map(p => "• " + p).join("\n") + "\n\n";
+  t += a.bodyMarkdown.replace(/^# .+\n\n/, "").replace(/\*\*Key points\*\*\n[\s\S]*?\n\n/, "");
+  return t;
+}
+
+/* ============================================================
+   IMAGES
+============================================================ */
+async function findImages(article) {
+  $("#imageSection").classList.remove("hidden");
+  $("#imageSection").scrollIntoView({ behavior: "smooth", block: "start" });
+  switchTab("royalty");
+
+  const container = $("#imageResults");
+  container.innerHTML = `<div class="image-grid">${[1,2,3].map(() => `<div class="image-card"><div class="image-preview" style="background:#ECE7DE;"></div><div class="image-meta"><div class="skeleton-row med"></div><div class="skeleton-row short"></div></div></div>`).join("")}</div>`;
+
+  const payload = {
+    title: article.title,
+    primaryKeyword: article.primaryKeyword,
+    topicCategory: $("#topicCategory").value
+  };
+
+  let images;
+  try {
+    const data = await apiCall(ENDPOINTS.findImages, payload);
+    images = data.images;
+  } catch (e) {
+    if (!USE_MOCK_FALLBACK) {
+      container.innerHTML = `<div class="empty">⚠️ Could not load images. Configure API_BASE_URL.</div>`;
+      return;
+    }
+    await new Promise(r => setTimeout(r, 700));
+    images = mockImages(article);
+  }
+  state.currentImages = images;
+  renderImages(images);
+}
+
+function mockImages(article) {
+  const seed = encodeURIComponent(article.primaryKeyword || "parenting");
+  return [
+    { url: `https://picsum.photos/seed/${seed}-1/800/600`, thumbnail: `https://picsum.photos/seed/${seed}-1/400/300`, alt: `Parent and child sharing a calm moment about ${article.primaryKeyword}`, source: "Picsum (demo)", creator: "Demo", license: "Free for testing — replace with Unsplash/Pexels in prod" },
+    { url: `https://picsum.photos/seed/${seed}-2/800/600`, thumbnail: `https://picsum.photos/seed/${seed}-2/400/300`, alt: `Warm family scene illustrating ${article.title}`, source: "Picsum (demo)", creator: "Demo", license: "Free for testing — replace with Unsplash/Pexels in prod" },
+    { url: `https://picsum.photos/seed/${seed}-3/800/600`, thumbnail: `https://picsum.photos/seed/${seed}-3/400/300`, alt: `Toddler playing in a natural-light home setting`, source: "Picsum (demo)", creator: "Demo", license: "Free for testing — replace with Unsplash/Pexels in prod" }
+  ];
+}
+
+function renderImages(images) {
+  const container = $("#imageResults");
+  if (!images || images.length === 0) {
+    container.innerHTML = `<div class="empty">No images returned.</div>`;
+    return;
+  }
+  const grid = el("div", { class: "image-grid" });
+  images.forEach(img => {
+    const card = el("div", { class: "image-card" });
+    card.innerHTML = `
+      <img src="${escapeHtml(img.thumbnail || img.url)}" class="image-preview" alt="${escapeHtml(img.alt)}" loading="lazy" />
+      <div class="image-meta">
+        <strong>Alt text</strong>
+        <div class="alt">${escapeHtml(img.alt)}</div>
+        <strong>Source / License</strong>
+        <div class="src">${escapeHtml(img.source)} · ${escapeHtml(img.license)}</div>
+      </div>
+    `;
+    const select = el("button", { class: "btn btn-secondary btn-small", style: "margin:0 12px 12px;" });
+    select.textContent = "✓ Select";
+    select.addEventListener("click", () => {
+      copyToClipboard(`![${img.alt}](${img.url})`, "Image markdown copied!");
+    });
+    card.appendChild(select);
+    grid.appendChild(card);
+  });
+  container.innerHTML = "";
+  container.appendChild(grid);
+}
+
+function generateImagePrompt(article) {
+  const topic = $("#topicCategory").value.toLowerCase();
+  const age = $("#ageRange").value.toLowerCase();
+  return `Warm, natural-light editorial photo of a parent gently interacting with their ${age} child at home, ${topic}-related moment, soft pastel colors, diverse family representation, realistic parenting blog style, calm and reassuring, shallow depth of field, no unsafe sleep or medical context, no text overlay. Style: Kinedu blog editorial.`;
+}
+
+/* ============================================================
+   EXPORTS
+============================================================ */
+function buildMarkdownExport(a) {
+  let md = `---\ntitle: "${a.seoTitle}"\nslug: "${a.slug}"\ndescription: "${a.metaDescription}"\nprimary_keyword: "${a.primaryKeyword}"\nsecondary_keywords: [${a.secondaryKeywords.map(k => `"${k}"`).join(", ")}]\n---\n\n`;
+  md += a.bodyMarkdown;
+  return md;
+}
+function buildHTMLExport(a) {
+  return `<!-- Kinedu blog article -->\n<article>\n${a.bodyHtml}\n</article>`;
+}
+function buildSEOExport(a) {
+  return JSON.stringify({
+    title: a.seoTitle,
+    description: a.metaDescription,
+    slug: a.slug,
+    canonical: `https://blog.kinedu.com/${a.slug}`,
+    primaryKeyword: a.primaryKeyword,
+    secondaryKeywords: a.secondaryKeywords,
+    ogTitle: a.seoTitle,
+    ogDescription: a.metaDescription
+  }, null, 2);
+}
+function buildJSONLDSchema(a) {
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": a.seoTitle,
+    "description": a.metaDescription,
+    "author": { "@type": "Organization", "name": "Kinedu" },
+    "publisher": { "@type": "Organization", "name": "Kinedu", "logo": { "@type": "ImageObject", "url": "https://blog.kinedu.com/logo.png" } },
+    "mainEntityOfPage": `https://blog.kinedu.com/${a.slug}`,
+    "keywords": [a.primaryKeyword, ...a.secondaryKeywords].join(", "),
+    "datePublished": new Date().toISOString().split("T")[0]
+  }, null, 2);
+}
+function buildFAQSchema(a) {
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": a.faq.map(f => ({
+      "@type": "Question",
+      "name": f.q,
+      "acceptedAnswer": { "@type": "Answer", "text": f.a }
+    }))
+  }, null, 2);
+}
+function buildFullPackage(a) {
+  return JSON.stringify({
+    article: a,
+    seo: JSON.parse(buildSEOExport(a)),
+    jsonLd: JSON.parse(buildJSONLDSchema(a)),
+    faqSchema: JSON.parse(buildFAQSchema(a)),
+    markdown: buildMarkdownExport(a),
+    html: buildHTMLExport(a)
+  }, null, 2);
+}
+
+/* ============================================================
+   TABS
+============================================================ */
+function switchTab(name) {
+  $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+  $$(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+}
+
+/* ============================================================
+   EVENT WIRING
+============================================================ */
+document.addEventListener("DOMContentLoaded", () => {
+  $("#discoverBtn").addEventListener("click", discoverQuestions);
+  $("#resetBtn").addEventListener("click", () => {
+    $("#manualQuestion").value = "";
+    $("#topicResults").innerHTML = `<div class="empty"><div class="empty-icon">📋</div>Run a discovery query to see ranked topic ideas.</div>`;
+    $("#articleSection").classList.add("hidden");
+    $("#imageSection").classList.add("hidden");
+    $("#exportSection").classList.add("hidden");
+    state.topics = []; state.currentTopic = null; state.currentArticle = null; state.currentImages = [];
+  });
+
+  $$(".tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.tab)));
+
+  $("#copyAiPromptBtn").addEventListener("click", () => {
+    const prompt = $("#aiPromptBox").textContent.trim();
+    if (prompt && !prompt.startsWith("Generate an article")) copyToClipboard(prompt, "AI prompt copied!");
+    else showToast("Generate an article first");
+  });
+
+  $("#uploadZone").addEventListener("click", () => $("#uploadInput").click());
+  $("#uploadInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (file) showToast(`Selected: ${file.name}`, "success");
+  });
+  ["dragover", "dragenter"].forEach(ev => $("#uploadZone").addEventListener(ev, e => { e.preventDefault(); $("#uploadZone").style.borderColor = "#6C8AE4"; }));
+  ["dragleave", "drop"].forEach(ev => $("#uploadZone").addEventListener(ev, e => { e.preventDefault(); $("#uploadZone").style.borderColor = "#ECE7DE"; }));
+  $("#uploadZone").addEventListener("drop", e => {
+    const file = e.dataTransfer.files[0];
+    if (file) showToast(`Selected: ${file.name}`, "success");
+  });
+
+  $$("[data-export]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!state.currentArticle) { showToast("Generate an article first"); return; }
+      const kind = btn.dataset.export;
+      const a = state.currentArticle;
+      const map = {
+        markdown: [buildMarkdownExport(a), "Markdown copied!"],
+        html: [buildHTMLExport(a), "HTML copied!"],
+        seo: [buildSEOExport(a), "SEO metadata copied!"],
+        jsonld: [buildJSONLDSchema(a), "JSON-LD copied!"],
+        faqld: [buildFAQSchema(a), "FAQ schema copied!"],
+        full: [buildFullPackage(a), "Full package copied!"]
+      };
+      const [content, label] = map[kind] || [];
+      if (content) copyToClipboard(content, label);
+    });
+  });
+});
+</script>
+</body>
+</html>
